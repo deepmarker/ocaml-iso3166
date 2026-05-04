@@ -40,8 +40,8 @@ let info_record =
 let encoding = merge_objs basic region
 
 let genRecord
-  ( (name, alpha2, alpha3, cc, iso)
-  , (region, sregion, iregion, regionc, sregionc, iregionc) )
+      ( (name, alpha2, alpha3, cc, iso)
+      , (region, sregion, iregion, regionc, sregionc, iregionc) )
   =
   [%pla
     {|{name="<#name#s>"; alpha2="<#alpha2#s>"; alpha3="<#alpha3#s>"; country_code=<#cc#i>;
