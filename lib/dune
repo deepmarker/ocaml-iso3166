@@ -1,7 +1,8 @@
 (library
  (name iso3166)
  (public_name iso3166)
- (preprocess (pps ppx_sexp_conv))
+ (preprocess
+  (pps ppx_sexp_conv))
  (libraries sexplib))
 
 (rule
