@@ -1,33 +1,34 @@
-open Json_encoding
-
 let pipe = Pla.(string "|")
 
 let int_as_string =
-  conv
-    Int.to_string
-    (function
+  Jsont.map
+    ~kind:"number in a string"
+    ~dec:(function
       | "" -> 0
       | x -> int_of_string x)
-    string
+    ~enc:Int.to_string
+    Jsont.string
 ;;
 
-let basic =
-  obj5
-    (req "name" string)
-    (req "alpha-2" string)
-    (req "alpha-3" string)
-    (req "country-code" int_as_string)
-    (req "iso_3166-2" string)
-;;
-
-let region =
-  obj6
-    (req "region" string)
-    (req "sub-region" string)
-    (req "intermediate-region" string)
-    (req "region-code" int_as_string)
-    (req "sub-region-code" int_as_string)
-    (req "intermediate-region-code" int_as_string)
+let entry =
+  Jsont.Object.(
+    map
+      ~kind:"country"
+      (fun name alpha2 alpha3 cc iso r sr ir rc src irc ->
+         (name, alpha2, alpha3, cc, iso), (r, sr, ir, rc, src, irc))
+    |> mem "name" Jsont.string ~enc:(fun ((x, _, _, _, _), _) -> x)
+    |> mem "alpha-2" Jsont.string ~enc:(fun ((_, x, _, _, _), _) -> x)
+    |> mem "alpha-3" Jsont.string ~enc:(fun ((_, _, x, _, _), _) -> x)
+    |> mem "country-code" int_as_string ~enc:(fun ((_, _, _, x, _), _) -> x)
+    |> mem "iso_3166-2" Jsont.string ~enc:(fun ((_, _, _, _, x), _) -> x)
+    |> mem "region" Jsont.string ~enc:(fun (_, (x, _, _, _, _, _)) -> x)
+    |> mem "sub-region" Jsont.string ~enc:(fun (_, (_, x, _, _, _, _)) -> x)
+    |> mem "intermediate-region" Jsont.string ~enc:(fun (_, (_, _, x, _, _, _)) -> x)
+    |> mem "region-code" int_as_string ~enc:(fun (_, (_, _, _, x, _, _)) -> x)
+    |> mem "sub-region-code" int_as_string ~enc:(fun (_, (_, _, _, _, x, _)) -> x)
+    |> mem "intermediate-region-code" int_as_string ~enc:(fun (_, (_, _, _, _, _, x)) -> x)
+    |> skip_unknown
+    |> finish)
 ;;
 
 let info_record =
@@ -37,7 +38,6 @@ let info_record =
   sub_region_code: int; intermediate_region_code: int} [@@deriving sexp_of]|}
 ;;
 
-let encoding = merge_objs basic region
 
 let genRecord
       ( (name, alpha2, alpha3, cc, iso)
@@ -51,8 +51,12 @@ let genRecord
 ;;
 
 let withJSON ic oc =
-  let json = Ezjsonm.from_channel ic in
-  let records = destruct (array encoding) json in
+  let json = In_channel.input_all ic in
+  let records =
+    match Jsont_bytesrw.decode_string (Jsont.array entry) json with
+    | Ok records -> records
+    | Error e -> failwith e
+  in
   Array.sort (fun ((_, x, _, _, _), _) ((_, y, _, _, _), _) -> String.compare x y) records;
   let records = Array.to_list records in
   let alpha2 ((_, x, _, _, _), _) = Pla.string x in

@@ -13,8 +13,8 @@ bug-reports: "https://github.com/deepmarker/ocaml-iso3166/issues"
 depends: [
   "ocaml"
   "dune" {>= "3.21"}
-  "ezjsonm" {build & >= "1.3.0"}
-  "json-data-encoding" {build & >= "1.1.1"}
+  "jsont" {build}
+  "bytesrw" {build}
   "pla" {build & >= "2.0"}
   "sexplib" {>= "v0.17.0"}
   "ppx_sexp_conv" {>= "v0.17.0"}

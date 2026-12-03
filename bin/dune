@@ -3,4 +3,4 @@
  (public_name iso3166-gen)
  (preprocess
   (pps pla.ppx))
- (libraries pla ezjsonm json-data-encoding))
+ (libraries pla jsont jsont.bytesrw))

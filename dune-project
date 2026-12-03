@@ -22,8 +22,8 @@
  (depends
    ocaml
    dune
-  (ezjsonm (and :build (>= 1.3.0)))
-  (json-data-encoding (and :build (>= 1.1.1)))
+  (jsont :build)
+  (bytesrw :build)
   (pla (and :build (>= 2.0)))
   (sexplib (>= v0.17.0))
   (ppx_sexp_conv (>= v0.17.0))
